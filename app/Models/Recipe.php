@@ -35,7 +35,7 @@ class Recipe extends Model
 
     public function ingredients(): BelongsToMany
     {
-        return $this->belongsToMany(Ingredient::class)
+        return $this->belongsToMany(Ingredient::class, 'recipe_ingredients')
             ->withPivot('amount', 'sort_order')
             ->orderBy('recipe_ingredients.sort_order');
     }
