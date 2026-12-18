@@ -23,8 +23,17 @@
             <a href="{{ route('home') }}">時期別レシピ</a>
             <a href="{{ route('menu.suggest', ['stage' => '7-8']) }}">献立を決める</a>
         </nav>
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <form action="{{ route('recipes.index') }}" method="get" style="margin: 12px 0;">
-            <input type="search" name="ingredient" value="{{ request('ingredient') }}" placeholder="食材で検索（例: 鮭）" maxlength="50">
+            <input type="search" name="ingredient" value="{{ old('ingredient', request('ingredient')) }}" placeholder="食材で検索（例: 鮭）" maxlength="50">
             <button type="submit">検索</button>
         </form>
     </header>
