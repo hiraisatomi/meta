@@ -24,7 +24,7 @@ php -v
 # 1. このリポジトリをclone
 git clone https://github.com/hiraisatomi/meta.git
 cd meta
-git switch babyfood-pj
+git switch develop
 
 # 2. 別フォルダにLaravel 12の土台を作る
 composer create-project laravel/laravel:^12.0 babyfood-app
@@ -41,6 +41,45 @@ cp -R ../meta/docker .
 - `composer.json` と `package.json` は参考用です。土台側のものをそのまま使い、上書きしないでください（必要な依存はLaravel 12の土台に含まれています）。
 - `routes/web.php` は土台のものを置き換えます。`welcome` ビューは使わなくなります。
 - コピー後は `babyfood-app` 側で作業し、必要に応じてその内容をこのリポジトリのブランチへ戻してコミットしてください。
+
+## ファイル配置
+
+ローカルでは、ホーム直下に2つのフォルダが並ぶ形を想定しています。
+
+```text
+~/
+├── meta/           ← このリポジトリ（設計書と実装スケルトンを置く側、Git管理あり）
+│   ├── app/
+│   ├── database/
+│   ├── docs/
+│   ├── resources/
+│   └── routes/
+└── babyfood-app/   ← 実際に動かす側（Git管理なし）
+    ├── app/        ← Laravel土台にスケルトンを上書きコピーしたもの
+    ├── vendor/     ← composer install で生成
+    └── .env        ← 環境ごとの設定（コミットしない）
+```
+
+- `babyfood-app` は `meta` の中ではなく、ホーム直下に並べて作ります（`composer create-project laravel/laravel:^12.0 babyfood-app` をホームで実行）。
+- 動かす・確認するのは `babyfood-app` 側、設計書やスケルトンの原本を管理するのは `meta` 側です。コマンドを打つ前に `pwd` でどちらにいるか確認すると迷いにくいです。
+
+このリポジトリ（`meta`）内の主な配置は次のとおりです。
+
+| フォルダ | 役割 |
+|---|---|
+| `app/Http/Controllers/` | ルーティング先。入力を受け取り、Serviceを呼んでレスポンスを返すだけの最小限 |
+| `app/Http/Requests/` | バリデーション（FormRequest）。入力チェックはここに集約 |
+| `app/Services/` | メインの動作（業務ロジック）。献立提案など |
+| `app/Models/` | Eloquentモデル。テーブルとの対応と関係定義（hasMany / belongsToMany など） |
+| `resources/views/` | Bladeテンプレート（表示だけ） |
+| `resources/js/` | JavaScript。CSSとあわせて `resources/` 配下に置き、Viteでビルドして読む |
+| `routes/` | ルーティング定義（`web.php`） |
+| `database/` | マイグレーションとSeeder（初期データ投入） |
+| `docs/` | 設計書（`design-starter.md`）と、要件定義書・顧客資料・WBS・テストケース表のExcel |
+| `tests/` | Featureテスト |
+| `docker/` / `docker-compose.yml` | Dockerルート用の設定 |
+
+役割分担の方針は「Controllerは最小限、バリデーションはRequests、メイン動作はService、Modelは関係定義中心」です。詳しくは [docs/design-starter.md](docs/design-starter.md) の「Laravelの役割分担」を見てください。
 
 ## ルートA: Docker
 
