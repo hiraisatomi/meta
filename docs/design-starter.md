@@ -233,6 +233,15 @@ Route::delete('/recipes/{recipe}/favorite', [FavoriteController::class, 'destroy
 ### 3.4 バリデーション例
 - `stage` は `stages.code` に存在する値のみ（`exists:stages,code`）
 - `ingredient` は最大50文字、記号のみの入力は0件として扱う
+- 実装では `app/Http/Requests/RecipeSearchRequest.php` に集約し、Controllerは `$request->validated()` で検証済みの値だけを受け取る
+
+### 3.5 Laravelの役割分担
+- **Controller（`app/Http/Controllers`）**: ルーティング先として最小限。入力を受け取り、Serviceを呼び、レスポンスを返すだけ。業務判断は書かない
+- **Http/Requests**: バリデーションと認可（`authorize()`）。入力項目が多い所から切り出す（例: `RecipeSearchRequest`）
+- **Service（`app/Services`）**: メインの動作（業務ロジック）。複数のModelを組み合わせる手順はここ（例: `MenuSuggestionService`）
+- **Model（`app/Models`）**: Eloquentの関係定義、スコープ、キャストなど「データの形と関係」。クエリの部品を置く場所
+- **Repository**: データ取得の窓口を一本化したい場合に検討する。複雑な検索が散らばる、テストで差し替えたい、といった段階で足す。単純なCRUDだけならModel直接で十分
+- **View / フロント**: Bladeは表示だけ。CSS/JS（SCSS含む）は `resources/css`、`resources/js` に置き、Viteでビルドして読む
 
 ---
 

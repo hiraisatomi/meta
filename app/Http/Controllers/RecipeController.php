@@ -2,22 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RecipeSearchRequest;
 use App\Models\Recipe;
 use App\Models\Stage;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RecipeController extends Controller
 {
     /** F-02 一覧 / F-04 食材検索 / F-05 絞り込み（全時期横断） */
-    public function index(Request $request): View
+    public function index(RecipeSearchRequest $request): View
     {
-        $validated = $request->validate([
-            'ingredient' => ['nullable', 'string', 'max:50'],
-            'tag' => ['nullable', 'in:主食,手づかみ,冷凍OK'],
-            'stage' => ['nullable', 'exists:stages,code'],
-        ]);
+        // バリデーションは RecipeSearchRequest 側。ここでは検証済みの値だけを使う。
+        $validated = $request->validated();
 
         $recipes = Recipe::with(['stage', 'ingredients'])
             ->withIngredient($validated['ingredient'] ?? null)
